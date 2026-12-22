@@ -1,4 +1,6 @@
 
+export PATH="$HOME/.local/bin:$PATH"
+
 eval "$(starship init zsh)"
 
 # Set the directory we want to store zinit and plugins
@@ -13,22 +15,27 @@ fi
 source "${ZINIT_HOME}/zinit.zsh"
 
 # Add in zsh plugins
-zinit light zsh-users/zsh-syntax-highlighting
-zinit light zsh-users/zsh-completions
-zinit light zsh-users/zsh-autosuggestions
-zinit light Aloxaf/fzf-tab
+zinit ice lucid wait; zinit light zsh-users/zsh-syntax-highlighting
+zinit ice lucid wait; zinit light zsh-users/zsh-completions
+zinit ice lucid wait; zinit light zsh-users/zsh-autosuggestions
+zinit ice lucid wait; zinit light Aloxaf/fzf-tab
 
 #Add in snippets
 zinit snippet OMZP::git
 zinit snippet OMZP::sudo
 zinit snippet OMZP::archlinux
-zinit snippet OMZP::aws
-zinit snippet OMZP::kubectl
-zinit snippet OMZP::kubectx
+# zinit snippet OMZP::aws
+# zinit snippet OMZP::kubectl
+# zinit snippet OMZP::kubectx
 zinit snippet OMZP::command-not-found
 
 # Load completions
-autoload -U compinit && compinit
+autoload -U compinit
+if [[ -n ~/.zcompdump(#qN.mh+24) ]]; then
+    compinit
+else
+    compinit -C
+fi
 
 # History settings
 HISTFILE=~/.histfile
@@ -78,7 +85,12 @@ mkcd() {
 
 # Things for todo-cli project
 alias tdc="java -jar /home/kostaflo/dev/personal/todo-cli/target/todo-cli-1.0-SNAPSHOT-jar-with-dependencies.jar"
-source <(tdc generate-completion)
+_tdc_comp_cache="${HOME}/.cache/tdc_completion.zsh"
+_tdc_jar="/home/kostaflo/dev/personal/todo-cli/target/todo-cli-1.0-SNAPSHOT-jar-with-dependencies.jar"
+if [[ ! -f "$_tdc_comp_cache" || "$_tdc_jar" -nt "$_tdc_comp_cache" ]]; then
+    tdc generate-completion > "$_tdc_comp_cache"
+fi
+source "$_tdc_comp_cache"
 
 # Generated for envman. Do not edit.
 [ -s "$HOME/.config/envman/load.sh" ] && source "$HOME/.config/envman/load.sh"
